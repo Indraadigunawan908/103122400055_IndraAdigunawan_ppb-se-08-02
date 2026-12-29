@@ -1,11 +1,16 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 class Helper {
   static Future<Database> db() async {
+    final path = kIsWeb
+        ? 'tp11.db'
+        : p.join(await getDatabasesPath(), 'tp11.db');
     return openDatabase(
-      p.join(await getDatabasesPath(), 'tp11.db'),
+      path,
       version: 1,
       onCreate: (database, version) async {
         await createTable(database);
@@ -35,6 +40,9 @@ class Helper {
 }
 
 void main() {
+  if (kIsWeb) {
+    databaseFactory = databaseFactoryFfiWeb;
+  }
   runApp(const MyApp());
 }
 
